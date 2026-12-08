@@ -1,0 +1,101 @@
+{
+  "checkpoint_revision": "0d24878d4107d64bef49e53602fc34ce6f94f6d8",
+  "probe": "probe_video",
+  "shorts": {
+    "coverage": 0.7395498392282959,
+    "human_coverage": 0.7171717171717171,
+    "ai_coverage": 0.75,
+    "accepted": {
+      "n": 230,
+      "balanced_accuracy": 0.7827974134112854,
+      "roc_auc": 0.8487908583576933,
+      "accuracy": 0.7913043478260869,
+      "ai_recall": 0.8050314465408805,
+      "human_recall": 0.7605633802816901,
+      "confusion_tn_fp_fn_tp": [
+        54,
+        17,
+        31,
+        128
+      ]
+    },
+    "all": {
+      "n": 311,
+      "balanced_accuracy": 0.6968982275586049,
+      "roc_auc": 0.7997427101200686,
+      "accuracy": 0.729903536977492,
+      "ai_recall": 0.7877358490566038,
+      "human_recall": 0.6060606060606061,
+      "confusion_tn_fp_fn_tp": [
+        60,
+        39,
+        45,
+        167
+      ]
+    }
+  },
+  "shorts_balanced_accuracy_gain_95_percent": [
+    0.036976789180887176,
+    0.13220750865239025
+  ],
+  "external": {
+    "coverage": 0.77,
+    "human_coverage": 0.82,
+    "ai_coverage": 0.72,
+    "accepted": {
+      "n": 77,
+      "balanced_accuracy": 0.8333333333333333,
+      "roc_auc": 0.9058265582655827,
+      "accuracy": 0.8441558441558441,
+      "ai_recall": 0.6666666666666666,
+      "human_recall": 1.0,
+      "confusion_tn_fp_fn_tp": [
+        41,
+        0,
+        12,
+        24
+      ]
+    },
+    "all": {
+      "n": 100,
+      "balanced_accuracy": 0.8200000000000001,
+      "roc_auc": 0.892,
+      "accuracy": 0.82,
+      "ai_recall": 0.68,
+      "human_recall": 0.96,
+      "confusion_tn_fp_fn_tp": [
+        48,
+        2,
+        16,
+        34
+      ]
+    }
+  },
+  "fold_bounds_human_ai": {
+    "1": [
+      0.1390432274610227,
+      0.609822805863521
+    ],
+    "2": [
+      0.8070082544361284,
+      1.6991555738784698
+    ],
+    "3": [
+      0.532141833904781,
+      1.4203370036217526
+    ],
+    "4": [
+      0.3201035295594954,
+      0.5401102593464212
+    ],
+    "5": [
+      0.5131389827936798,
+      1.176430727080134
+    ]
+  },
+  "deployment_bounds_human_ai": [
+    0.4171562069137209,
+    0.7117341027407837
+  ],
+  "review_target": 0.25
+}
