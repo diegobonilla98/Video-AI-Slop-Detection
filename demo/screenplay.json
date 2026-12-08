@@ -1,12 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/gmpetrov/agent-screenplay/main/schema/scenario.schema.json",
-  "name": "Video AI Slop Detection",
+  "name": "Video AI Slop Detection — Reading the result",
   "url": "http://127.0.0.1:7860/",
   "viewport": {
     "width": 1440,
     "height": 1040
   },
-  "typingSpeed": 5,
   "hideScrollbars": true,
   "colorScheme": "dark",
   "style": {
@@ -36,71 +35,46 @@
       "wait": "text=Ready to analyze",
       "zoom": false,
       "hold": 3,
-      "say": "AI slop can be in the soundtrack, the visuals, or both."
+      "say": "What does a 69% AI score mean for a short video?"
     },
     {
-      "click": "text=Video URL",
-      "zoom": 1.2,
-      "hold": 0.5,
-      "say": "Paste a YouTube link or upload a short video."
+      "click": "role=listbox[name='Example Shorts']",
+      "zoom": 1.18,
+      "hold": 0.6,
+      "say": "Start with a human-made example from the demo list."
     },
     {
-      "type": "https://youtu.be/5BcrQ5piGFw",
-      "into": "role=textbox[name='Video URL']",
-      "zoom": 1.16,
-      "hold": 0.35
-    },
-    {
-      "click": "role=button[name='Analyze video']",
-      "zoom": false,
-      "hold": 0.35
-    },
-    {
-      "wait": "text=96.1%",
-      "zoom": false
-    },
-    {
-      "zoomTo": "css=#analysis-output",
-      "duration": 3.3,
-      "zoom": 1.44,
-      "say": "This example is flagged mainly by the audio."
-    },
-    {
-      "type": "https://youtu.be/mCc0zWwycOA",
-      "into": "role=textbox[name='Video URL']",
-      "clear": true,
-      "zoom": 1.16,
-      "hold": 0.35
+      "click": "role=option[name='Human · Realistic (1)']",
+      "zoom": 1.18,
+      "hold": 0.5
     },
     {
       "click": "role=button[name='Analyze video']",
       "zoom": false,
-      "hold": 0.35
+      "hold": 0.45
     },
     {
-      "wait": "text=89.0%",
-      "zoom": false
+      "wait": "text=Evidence by excerpt",
+      "zoom": false,
+      "hold": 0.55
+    },
+    {
+      "zoomTo": "css=.decision .overall",
+      "zoom": 1.5,
+      "duration": 4.1,
+      "say": "The overall score is 69%. The marker shows the 77.5% cutoff, so this Short stays below the flag threshold."
+    },
+    {
+      "zoomTo": "css=.excerpt-evidence",
+      "zoom": 1.47,
+      "duration": 4.2,
+      "say": "The two sampled excerpts show when the audio and visual scores moved up or down."
     },
     {
       "zoomTo": "css=#analysis-output",
-      "duration": 3.3,
-      "zoom": 1.44,
-      "say": "Here, the visuals drive the flag."
-    },
-    {
-      "scroll": "top",
-      "zoom": false
-    },
-    {
-      "click": "role=tab[name='Evaluation']",
-      "zoom": false,
-      "hold": 0.3
-    },
-    {
-      "wait": "text=Detection by modality",
-      "zoom": false,
-      "hold": 4.4,
-      "say": "The combined detector reached 0.860 ROC-AUC on creator-held-out Shorts."
+      "zoom": 1.23,
+      "duration": 4.1,
+      "say": "The second excerpt lowered the AI-audio score by 14.8 percentage points, compared with scoring the first alone."
     }
   ]
 }
