@@ -15,11 +15,11 @@ SILENCE_PEAK = 1e-4
 
 
 @torch.inference_mode()
-def analyze(path):
+def analyze(path, include_evidence=False):
     model = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
     if model["checkpoint_revision"] != REVISION:
         raise ValueError("The classifier and encoder use different checkpoint revisions.")
-    windows = decode_windows(Path(path), allow_missing_audio=True)
+    windows, timing = decode_windows(Path(path), allow_missing_audio=True, with_timing=True)
     no_track = all(wave is None for _, wave in windows)
     audible = any(wave is not None and wave.size and np.max(np.abs(wave)) >= SILENCE_PEAK
                   for _, wave in windows)
@@ -28,14 +28,15 @@ def analyze(path):
         padded = [(frames, wave if wave is not None and wave.size else np.zeros(1920, dtype=np.float32))
                   for frames, wave in windows]
         encoded = encode_windows(padded, encoder, processor, device, dtype)
-        features = [unit(encoded[mode].mean(axis=0))[None, :] for mode in ("video", "audio")]
+        features = [encoded["video"], encoded["audio"]]
     else:
         video = encode_video_windows(windows, encoder, processor, device, dtype)
-        features = [unit(video.mean(axis=0))[None, :], np.zeros((1, len(model["probes"][1]["weights"])))]
-    probabilities, _ = predict(features, model, np.array([not audible]))
+        features = [video, np.zeros((len(windows), len(model["probes"][1]["weights"])))]
+    pooled = [unit(vectors.mean(axis=0))[None, :] for vectors in features]
+    probabilities, _ = predict(pooled, model, np.array([not audible]))
     visual, audio, either = map(float, probabilities[0])
     threshold = model["flag_threshold"]
-    return {
+    details = {
         "video": str(path),
         "visual_probability": visual,
         "audio_probability": audio if audible or no_track else None,
@@ -44,6 +45,20 @@ def analyze(path):
         "flagged": either >= threshold,
         "flag_threshold": threshold,
     }
+    if include_evidence:
+        solo_features = [np.stack([unit(vector) for vector in vectors]) for vectors in features]
+        solo_scores, _ = predict(solo_features, model, np.full(len(windows), not audible))
+        details["excerpt_evidence"] = [
+            {
+                "start": start,
+                "end": end,
+                "frame": frames[len(frames) // 2],
+                "deltas": dict(zip(("Visuals", "Audio", "Overall"),
+                                   map(float, probabilities[0] - without_excerpt))),
+            }
+            for (frames, _), (start, end), without_excerpt in zip(windows, timing, reversed(solo_scores))
+        ]
+    return details
 
 
 def classify(path):

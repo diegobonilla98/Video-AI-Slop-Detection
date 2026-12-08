@@ -1,11 +1,15 @@
+import base64
 import html
 import logging
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import av
 import gradio as gr
+import matplotlib
 import urllib3
+from PIL import Image
 
 from experiment.classify_short import analyze
 from plots import build_figures, result
@@ -16,6 +20,14 @@ ROOT = Path(__file__).resolve().parent
 STYLESHEET = ROOT / "app.css"
 DURATION_LIMIT = 600
 PORT = 7860
+EXAMPLE_SHORTS = {
+    "AI · Realistic": "https://www.youtube.com/shorts/ZsCLTsFU7UQ",
+    "AI · 3D animation": "https://www.youtube.com/shorts/-mPoX5jUYnE",
+    "AI · 2D animation (1)": "https://www.youtube.com/shorts/i5G0qYx9_kY",
+    "AI · 2D animation (2)": "https://www.youtube.com/shorts/PS7RnkT7r0s",
+    "Human · Realistic (1)": "https://www.youtube.com/shorts/QQ_8KvC-baw",
+    "Human · Realistic (2)": "https://www.youtube.com/shorts/HWbs4NK_Jxk",
+}
 LOG = logging.getLogger(__name__)
 RADAR = '<div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>'
 READY = (
@@ -51,6 +63,12 @@ def source_fields(source):
     return gr.update(visible=source == "Upload"), gr.update(visible=source == "Video URL")
 
 
+def select_example(example):
+    if example is None:
+        return gr.skip(), gr.skip(), gr.skip(), gr.skip()
+    return "Video URL", gr.update(visible=False), gr.update(value=EXAMPLE_SHORTS[example], visible=True), READY
+
+
 def inspect_media(path):
     if not path.is_file() or path.stat().st_size == 0:
         raise ValueError("The video file is empty or missing.")
@@ -75,23 +93,77 @@ def probability_row(label, probability, style):
     )
 
 
+def overall_score(label, score, threshold):
+    gap = abs(score - threshold) * 100
+    distance = f"{gap:.1f}" if gap >= 0.05 else "Less than 0.1"
+    side = "above" if score > threshold else "below"
+    margin = f"{distance} percentage points {side} the threshold" if gap else "At the flag threshold"
+    return f"""<div class="probability-line overall">
+      <span>{label}</span><strong>{score:.1%}</strong>
+      <div class="decision-scale" style="--threshold:{threshold:.4%};--score:{score:.4%}">
+        <div class="scale-caption"><span>Flag threshold {threshold:.1%}</span></div>
+        <div class="probability-track" aria-hidden="true"><i></i><b></b></div>
+        <div class="scale-endpoints" aria-hidden="true"><span>0%</span><span>100%</span></div>
+      </div>
+      <p class="threshold-margin">{margin}</p>
+    </div>"""
+
+
+def evidence_cell(label, delta):
+    points = delta * 100
+    tone = "raises" if round(points, 1) > 0 else "lowers" if round(points, 1) < 0 else "neutral"
+    value = f"{points:+.1f}" if tone != "neutral" else "0.0"
+    strength = min(abs(points) / 20, 1)
+    return (f'<div class="evidence-cell {tone}" style="--strength:{strength:.3f}">'
+            f'<span>{label}</span><strong>{value} pp</strong></div>')
+
+
+def excerpt_evidence(excerpts, audio_scored):
+    cards = []
+    for index, excerpt in enumerate(excerpts, start=1):
+        frame = Image.fromarray(excerpt["frame"]).resize((112, 112), Image.Resampling.BOX)
+        with BytesIO() as thumbnail_file:
+            frame.save(thumbnail_file, format="JPEG")
+            thumbnail = base64.b64encode(thumbnail_file.getvalue()).decode("ascii")
+        deltas = excerpt["deltas"]
+        labels = ("Overall", "Visuals", "Audio") if audio_scored else ("Visuals",)
+        cells = "".join(evidence_cell(label, deltas[label]) for label in labels)
+        cards.append(f"""<div class="excerpt-card">
+          <div class="excerpt-heading">
+            <img src="data:image/jpeg;base64,{thumbnail}" alt="Sample frame from excerpt {index}" width="46" height="46">
+            <div><h5>Excerpt {index}</h5><span>{excerpt['start']:.1f}–{excerpt['end']:.1f} s</span></div>
+          </div>
+          <div class="excerpt-scores">{cells}</div>
+        </div>""")
+    return f"""<section class="excerpt-evidence" aria-label="Evidence by excerpt">
+      <h4>Evidence by excerpt</h4>
+      <p>Score effect of including each excerpt versus using the other alone. pp = percentage points.</p>
+      <div class="excerpt-grid">{''.join(cards)}</div>
+    </section>"""
+
+
 def result_card(details):
     labels = {"scored": "AI audio or visuals", "no_track": "AI visuals only", "silent_excerpts": "AI visuals only"}
     heading = "Flagged for AI-generated content" if details["flagged"] else "Below flag threshold"
     state = "ai" if details["flagged"] else "human"
     status = details["audio_status"]
     audio_notes = {
-        "scored": "Audio and visual probabilities use two sampled excerpts.",
+        "scored": "",
         "no_track": "This video has no audio track. The overall estimate uses visuals.",
         "silent_excerpts": "The sampled audio excerpts are silent. The overall estimate uses visuals.",
     }
-    overall = probability_row(labels[status], details["either_probability"], "overall")
+    overall = overall_score(labels[status], details["either_probability"], details["flag_threshold"])
     audio = probability_row("AI audio", details["audio_probability"], "sound")
     visual = probability_row("AI visuals", details["visual_probability"], "visual")
-    return f"""<div class="decision {state}" role="status">
-      <p class="decision-caption">Short-video analysis</p><h3>{heading}</h3>
-      <div class="probability-grid">{overall}{audio}{visual}</div>
-      <p class="score-note">{audio_notes[status]} Flag threshold {details['flag_threshold']:.1%}.</p>
+    note = f'<p class="score-note">{audio_notes[status]}</p>' if audio_notes[status] else ""
+    evidence = excerpt_evidence(details["excerpt_evidence"], status == "scored")
+    return f"""<div class="decision {state}">
+      <div role="status">
+        <p class="decision-caption">Short-video analysis</p><h3>{heading}</h3>
+        <div class="probability-grid">{overall}{audio}{visual}</div>
+        {note}
+      </div>
+      {evidence}
     </div>"""
 
 
@@ -115,7 +187,7 @@ def run_analysis(source, upload, link, progress=gr.Progress()):
                 raise ValueError("Choose Upload or Video URL.")
             inspect_media(path)
             progress(.45, desc="Analyzing two excerpts")
-            details = analyze(path)
+            details = analyze(path, include_evidence=True)
             progress(1, desc="Analysis complete")
             return result_card(details)
     except ValueError as exc:
@@ -153,6 +225,11 @@ def create_app():
                         )
                         gr.HTML('<p class="input-note">Two excerpts per clip · Up to 10 minutes</p>')
                         button = gr.Button("Analyze video", variant="primary", elem_id="analyze-button")
+                        examples = gr.Dropdown(
+                            choices=list(EXAMPLE_SHORTS), label="Example Shorts", value=None,
+                            info="Labels are provided for comparison.",
+                            interactive=True, filterable=False, elem_id="example-shorts",
+                        )
                     with gr.Column(scale=12, min_width=0, elem_classes=["tool-panel", "analysis-panel"]):
                         gr.HTML('<h2>Analysis</h2>')
                         output = gr.HTML(READY, elem_id="analysis-output")
@@ -168,6 +245,8 @@ def create_app():
                         for chart in figures[offset:offset + 2]:
                             gr.Plot(value=chart, show_label=False, container=False, scale=1, min_width=260)
         source.change(source_fields, source, [upload, link], queue=False, api_visibility="private")
+        examples.input(select_example, examples, [source, upload, link, output],
+                       queue=False, api_visibility="private")
         button.click(run_analysis, [source, upload, link], output,
                      api_name="analyze", concurrency_id="encoder")
         link.submit(run_url, link, output, api_name="analyze_url", concurrency_id="encoder")
@@ -175,6 +254,7 @@ def create_app():
 
 
 if __name__ == "__main__":
+    matplotlib.use("Agg")
     create_app().launch(
         server_name="127.0.0.1", server_port=PORT, share=False, max_file_size=MAX_BYTES,
         theme=gr.themes.Base(primary_hue="violet", neutral_hue="slate"),

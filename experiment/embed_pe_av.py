@@ -52,8 +52,10 @@ PROMPTS = {
 }
 
 
-def decode_windows(path, include_audio=True, allow_missing_audio=False, frames_per_window=FRAMES_PER_WINDOW):
+def decode_windows(path, include_audio=True, allow_missing_audio=False, frames_per_window=FRAMES_PER_WINDOW,
+                   with_timing=False):
     windows = []
+    timing = []
     with av.open(str(path), options={"protocol_whitelist": "file"}) as container:
         stream = container.streams.video[0]
         stream.codec_context.thread_count = 2
@@ -89,7 +91,8 @@ def decode_windows(path, include_audio=True, allow_missing_audio=False, frames_p
                 if waveform.size == 0 and not allow_missing_audio:
                     raise ValueError(f"No audio samples in {path}")
             windows.append((np.stack(frames), waveform))
-    return windows
+            timing.append((start, start + length))
+    return (windows, timing) if with_timing else windows
 
 
 @lru_cache(maxsize=1)
