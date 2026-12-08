@@ -36,6 +36,12 @@ The five outer folds keep entire creators together. Inner creator-disjoint folds
 
 The source CSV describes 315 Shorts. An explicit AI label on either modality makes the combined label positive. Both modalities must be known and non-AI for the combined label to be negative. Uncertain and sound-effects labels stay unknown for their modality. The labeled silent clip contributes a known non-AI audio label. The probabilities reflect this curated sample, with no external calibration test for the combined target. The detector estimates generation origin. The dataset does not label quality.
 
+## Independent encoder experiment
+
+On the same creator-disjoint folds, VideoMAE with AST scored 0.848 ROC-AUC with max fusion, compared with 0.860 for the current PE-AV model. The hybrid that kept PE-AV video and used AST audio scored 0.888. Its exploratory confidence interval crossed zero.
+
+[Protocol, results, and reproducibility](docs/independent-modality-encoders.md)
+
 ## Reproduce
 
 ```powershell

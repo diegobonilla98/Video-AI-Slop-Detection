@@ -27,3 +27,4 @@ __pycache__/
 *.avi
 *.wav
 *.safetensors
+/results/independent_modality_features/

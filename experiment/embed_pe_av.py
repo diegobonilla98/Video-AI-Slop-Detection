@@ -52,7 +52,7 @@ PROMPTS = {
 }
 
 
-def decode_windows(path, include_audio=True, allow_missing_audio=False):
+def decode_windows(path, include_audio=True, allow_missing_audio=False, frames_per_window=FRAMES_PER_WINDOW):
     windows = []
     with av.open(str(path), options={"protocol_whitelist": "file"}) as container:
         stream = container.streams.video[0]
@@ -62,7 +62,7 @@ def decode_windows(path, include_audio=True, allow_missing_audio=False):
         length = min(WINDOW_SECONDS, duration)
         for center in WINDOW_CENTERS:
             start = min(max(duration * center - length / 2, 0.0), duration - length)
-            ticks = origin + start + length * (np.arange(FRAMES_PER_WINDOW) + .5) / FRAMES_PER_WINDOW
+            ticks = origin + start + length * (np.arange(frames_per_window) + .5) / frames_per_window
             container.seek(int((origin + start) / stream.time_base), stream=stream, backward=True)
             frames = []
             pixels = None

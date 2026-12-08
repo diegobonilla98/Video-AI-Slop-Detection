@@ -1,0 +1,293 @@
+{
+  "dataset_sha256": "9437e5f8b5e8d5e27874656069902cfeffe02cb47723882fb9c98f47c1667ebf",
+  "protocol": {
+    "clips": 315,
+    "creator_groups": 90,
+    "outer_folds": 5,
+    "bootstrap_creator_resamples": 2000,
+    "primary_comparison": "VideoMAE + AST with max vs current PE-AV with learned dependence",
+    "windows_seconds": 3.0,
+    "window_centers": [
+      0.25,
+      0.75
+    ],
+    "video_frames_pe_av": 8,
+    "video_frames_videomae": 16,
+    "source_of_outer_folds": "slop_probability_predictions.csv",
+    "original_predictions_reproduced": true,
+    "exploratory_intervals": [
+      "hybrid_max_minus_current",
+      "hybrid_max_minus_pe_av_max"
+    ]
+  },
+  "checkpoints": {
+    "pe_av": [
+      "facebook/pe-av-large",
+      "0d24878d4107d64bef49e53602fc34ce6f94f6d8"
+    ],
+    "video": [
+      "MCG-NJU/videomae-base",
+      "dc740ceda42fce44faed2ea03c6d447db72f6af9"
+    ],
+    "audio": [
+      "MIT/ast-finetuned-audioset-10-10-0.4593",
+      "f826b80d28226b62986cc218e5cec390b1096902"
+    ]
+  },
+  "per_modality": {
+    "pe_av_both": {
+      "visual": {
+        "n": 311,
+        "roc_auc": 0.7917381360777587,
+        "average_precision": 0.8812732682321186,
+        "brier": 0.16686183087812712
+      },
+      "audio": {
+        "n": 267,
+        "roc_auc": 0.8273965426925091,
+        "average_precision": 0.9156187733021914,
+        "brier": 0.1535692811374927
+      }
+    },
+    "videomae_ast": {
+      "visual": {
+        "n": 311,
+        "roc_auc": 0.5981989708404802,
+        "average_precision": 0.7257442631866271,
+        "brier": 0.21740557421835813
+      },
+      "audio": {
+        "n": 267,
+        "roc_auc": 0.8506416972236774,
+        "average_precision": 0.9259468200395633,
+        "brier": 0.14315045229908138
+      }
+    }
+  },
+  "either": {
+    "pe_av_both/max": {
+      "n": 302,
+      "roc_auc": 0.8585164835164835,
+      "average_precision": 0.9429698501903774,
+      "brier": 0.13281987594010922,
+      "balanced_accuracy": 0.7891483516483516,
+      "recall": 0.7321428571428571,
+      "specificity": 0.8461538461538461,
+      "flagged": 176
+    },
+    "pe_av_both/noisy_or": {
+      "n": 302,
+      "roc_auc": 0.8669299450549451,
+      "average_precision": 0.9470250961295794,
+      "brier": 0.1565743455414778,
+      "balanced_accuracy": 0.7482257326007327,
+      "recall": 0.8169642857142857,
+      "specificity": 0.6794871794871795,
+      "flagged": 208
+    },
+    "pe_av_both/learned_dependence": {
+      "n": 302,
+      "roc_auc": 0.8602907509157509,
+      "average_precision": 0.9440990056456927,
+      "brier": 0.13483127108584675,
+      "balanced_accuracy": 0.7785599816849818,
+      "recall": 0.7366071428571429,
+      "specificity": 0.8205128205128205,
+      "flagged": 179
+    },
+    "videomae_ast/max": {
+      "n": 302,
+      "roc_auc": 0.8480425824175825,
+      "average_precision": 0.9395761478913734,
+      "brier": 0.15439747309588608,
+      "balanced_accuracy": 0.7799908424908425,
+      "recall": 0.8035714285714286,
+      "specificity": 0.7564102564102564,
+      "flagged": 199
+    },
+    "videomae_ast/noisy_or": {
+      "n": 302,
+      "roc_auc": 0.8654418498168498,
+      "average_precision": 0.942633544231579,
+      "brier": 0.18303580081783571,
+      "balanced_accuracy": 0.7956158424908425,
+      "recall": 0.8348214285714286,
+      "specificity": 0.7564102564102564,
+      "flagged": 206
+    },
+    "videomae_ast/learned_dependence": {
+      "n": 302,
+      "roc_auc": 0.8531364468864469,
+      "average_precision": 0.9411331664271182,
+      "brier": 0.15617978331230511,
+      "balanced_accuracy": 0.7786172161172161,
+      "recall": 0.8392857142857143,
+      "specificity": 0.717948717948718,
+      "flagged": 210
+    },
+    "pe_av_video_ast/max": {
+      "n": 302,
+      "roc_auc": 0.8882211538461537,
+      "average_precision": 0.952478833777397,
+      "brier": 0.12253210132307027,
+      "balanced_accuracy": 0.8123282967032968,
+      "recall": 0.8169642857142857,
+      "specificity": 0.8076923076923077,
+      "flagged": 198
+    },
+    "pe_av_video_ast/noisy_or": {
+      "n": 302,
+      "roc_auc": 0.8938301282051282,
+      "average_precision": 0.9558957364017602,
+      "brier": 0.1505862224919933,
+      "balanced_accuracy": 0.8198832417582418,
+      "recall": 0.8705357142857143,
+      "specificity": 0.7692307692307693,
+      "flagged": 213
+    },
+    "pe_av_video_ast/learned_dependence": {
+      "n": 302,
+      "roc_auc": 0.8899381868131868,
+      "average_precision": 0.9537996075216021,
+      "brier": 0.12458789703292909,
+      "balanced_accuracy": 0.8039720695970696,
+      "recall": 0.8258928571428571,
+      "specificity": 0.782051282051282,
+      "flagged": 202
+    },
+    "videomae_pe_av_audio/max": {
+      "n": 302,
+      "roc_auc": 0.8051739926739927,
+      "average_precision": 0.9261560118350831,
+      "brier": 0.16143464419427586,
+      "balanced_accuracy": 0.7253319597069597,
+      "recall": 0.7455357142857143,
+      "specificity": 0.7051282051282052,
+      "flagged": 190
+    },
+    "videomae_pe_av_audio/noisy_or": {
+      "n": 302,
+      "roc_auc": 0.8254349816849818,
+      "average_precision": 0.9326421866822485,
+      "brier": 0.18726220943135843,
+      "balanced_accuracy": 0.7184065934065934,
+      "recall": 0.8214285714285714,
+      "specificity": 0.6153846153846154,
+      "flagged": 214
+    },
+    "videomae_pe_av_audio/learned_dependence": {
+      "n": 302,
+      "roc_auc": 0.8105540293040293,
+      "average_precision": 0.9277480099863569,
+      "brier": 0.163474778303503,
+      "balanced_accuracy": 0.7370077838827839,
+      "recall": 0.6919642857142857,
+      "specificity": 0.782051282051282,
+      "flagged": 172
+    },
+    "pe_av_joint_embedding": {
+      "n": 302,
+      "roc_auc": 0.8031707875457874,
+      "average_precision": 0.9172628937304093,
+      "brier": 0.15526915302006278,
+      "balanced_accuracy": 0.7252747252747254,
+      "recall": 0.6428571428571429,
+      "specificity": 0.8076923076923077,
+      "flagged": 159
+    }
+  },
+  "paired_95_percent_bootstrap_intervals": {
+    "independent_max_minus_current": {
+      "roc_auc": [
+        -0.08185333615830946,
+        0.0588104124011777
+      ],
+      "balanced_accuracy": [
+        -0.09039515175404021,
+        0.09273953177756994
+      ],
+      "brier": [
+        -0.0022002889167870967,
+        0.043231808768004476
+      ]
+    },
+    "independent_max_minus_pe_av_max": {
+      "roc_auc": [
+        -0.07843486004346653,
+        0.060717366505410084
+      ],
+      "balanced_accuracy": [
+        -0.0932037448146227,
+        0.07331789580989867
+      ],
+      "brier": [
+        -0.002743576156339351,
+        0.048102374118371025
+      ]
+    },
+    "independent_noisy_or_minus_pe_av_noisy_or": {
+      "roc_auc": [
+        -0.07444502834602652,
+        0.05897147725456542
+      ],
+      "balanced_accuracy": [
+        -0.027864792161924064,
+        0.13172789074857164
+      ],
+      "brier": [
+        0.003956465694265642,
+        0.05037305385161687
+      ]
+    },
+    "hybrid_max_minus_current": {
+      "roc_auc": [
+        -0.010843854940370356,
+        0.07049554289344638
+      ],
+      "balanced_accuracy": [
+        -0.017070837531026544,
+        0.07824343689097797
+      ],
+      "brier": [
+        -0.025058265643333487,
+        0.0005992533690150732
+      ]
+    },
+    "hybrid_max_minus_pe_av_max": {
+      "roc_auc": [
+        -0.007190536229820199,
+        0.07013560727051216
+      ],
+      "balanced_accuracy": [
+        -0.02153107568295287,
+        0.06117625581551655
+      ],
+      "brier": [
+        -0.021713422397707408,
+        0.002380716553521188
+      ]
+    }
+  },
+  "external_aigvdet_visual_only": {
+    "pe_av_both": {
+      "n": 100,
+      "roc_auc": 0.892,
+      "average_precision": 0.9134988862961532,
+      "brier": 0.1343663076564595,
+      "balanced_accuracy": 0.79,
+      "recall": 0.76,
+      "specificity": 0.82,
+      "flagged": 47
+    },
+    "videomae_ast": {
+      "n": 100,
+      "roc_auc": 0.6971999999999999,
+      "average_precision": 0.7082282576340395,
+      "brier": 0.25048094873336973,
+      "balanced_accuracy": 0.55,
+      "recall": 1.0,
+      "specificity": 0.1,
+      "flagged": 95
+    }
+  }
+}

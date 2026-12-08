@@ -107,7 +107,7 @@ def probe_margins(features, probes):
     ])
 
 
-def train(features, labels, groups, indices, silent, seed):
+def train(features, labels, groups, indices, silent, seed, return_oof=False):
     inside = folds_for(labels[indices], groups[indices], 4, seed)
     margins = np.empty((len(indices), 2))
     for train_inner, held_inner in inside:
@@ -128,7 +128,7 @@ def train(features, labels, groups, indices, silent, seed):
     flag_threshold = max(thresholds, key=lambda threshold: balanced_accuracy_score(
         targets[known_union], predicted_union[known_union] >= threshold,
     ))
-    return {
+    model = {
         "probes": fit_probes(features, labels, indices, silent),
         "calibration": calibration,
         "dependence": dependence,
@@ -136,10 +136,16 @@ def train(features, labels, groups, indices, silent, seed):
         "flag_threshold": float(flag_threshold),
         "checkpoint_revision": REVISION,
     }
+    if return_oof:
+        model["oof_margins"] = margins
+    return model
 
 
 def predict(features, model, visual_only):
-    margins = probe_margins(features, model["probes"])
+    return predict_margins(probe_margins(features, model["probes"]), model, visual_only)
+
+
+def predict_margins(margins, model, visual_only):
     states = state_probabilities(margins, model["calibration"], model["dependence"])
     b, w = model["visual_calibration"]
     visual = expit(b + w * margins[visual_only, 0])

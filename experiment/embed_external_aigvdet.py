@@ -29,12 +29,12 @@ def clip_index(dataset):
     return clips
 
 
-def clip_windows(dataset, members):
+def clip_windows(dataset, members, frames_per_window=FRAMES_PER_WINDOW):
     members = sorted(members)
     windows = []
     for center in WINDOW_CENTERS:
         start = min(max(center - FRACTION_PER_WINDOW / 2, 0), 1 - FRACTION_PER_WINDOW)
-        positions = start + FRACTION_PER_WINDOW * (np.arange(FRAMES_PER_WINDOW) + .5) / FRAMES_PER_WINDOW
+        positions = start + FRACTION_PER_WINDOW * (np.arange(frames_per_window) + .5) / frames_per_window
         frames = []
         for position in positions:
             _, name = members[min(int(position * len(members)), len(members) - 1)]
