@@ -2,7 +2,9 @@
 
 A local app for flagging short videos with AI-generated audio, visuals, or both. Upload a clip or paste a YouTube or public HTTPS video link to get three probability estimates and a flag.
 
-[Download the demo](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/latest/download/Video-AI-Slop-Detection-Demo.mp4) · [Evaluation plots](plots/index.html) · [Held-out predictions](results/slop_probability_predictions.csv)
+[Download the demo](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/Video-AI-Slop-Detection-Demo.mp4) · [Download interactive plots](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/video-ai-slop-interactive-evaluation.html) · [Held-out predictions](results/slop_probability_predictions.csv)
+
+[![Video AI Slop app showing a flagged Short with separate AI audio and visual probabilities](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/video-ai-slop-app-v1.jpg)](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/Video-AI-Slop-Detection-Demo.mp4)
 
 ## Run the app
 
@@ -27,6 +29,8 @@ The app encodes two three-second excerpts using [Meta PE-AV Large](https://huggi
 | AI audio | 267 | 0.827 | 0.154 |
 | AI visuals | 311 | 0.792 | 0.167 |
 | AI audio or visuals | 302 | 0.860 | 0.135 |
+
+[![Four creator-held-out evaluation plots showing ROC curves, ROC-AUC by target, probability calibration, and flagging performance](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/video-ai-slop-evaluation-v1.png)](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/download/v0.1.0/video-ai-slop-evaluation-v1.png)
 
 The five outer folds keep entire creators together. Inner creator-disjoint folds supply out-of-fold margins for calibration and flag-threshold selection. The resulting thresholds yielded **77.9% balanced accuracy**, **73.7% AI recall**, and **82.1% human specificity** on the combined target.
 
