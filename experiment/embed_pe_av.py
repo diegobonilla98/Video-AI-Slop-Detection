@@ -52,7 +52,7 @@ PROMPTS = {
 }
 
 
-def decode_windows(path, include_audio=True):
+def decode_windows(path, include_audio=True, allow_missing_audio=False):
     windows = []
     with av.open(str(path), options={"protocol_whitelist": "file"}) as container:
         stream = container.streams.video[0]
@@ -78,15 +78,15 @@ def decode_windows(path, include_audio=True):
                 raise ValueError(f"No video frames in {path}")
             frames.extend([pixels] * (len(ticks) - len(frames)))
             waveform = None
-            if include_audio:
+            if include_audio and (container.streams.audio or not allow_missing_audio):
                 audio = subprocess.run(
-                    [FFMPEG, "-nostdin", "-v", "error", "-ss", str(start), "-i", str(path),
+                    [FFMPEG, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-ss", str(start), "-i", str(path),
                      "-t", str(length), "-map", "0:a:0", "-ac", "1", "-ar", str(SAMPLE_RATE),
                      "-f", "f32le", "-"],
                     capture_output=True, check=True, timeout=30,
                 )
                 waveform = np.frombuffer(audio.stdout, dtype="<f4").copy()
-                if waveform.size == 0:
+                if waveform.size == 0 and not allow_missing_audio:
                     raise ValueError(f"No audio samples in {path}")
             windows.append((np.stack(frames), waveform))
     return windows

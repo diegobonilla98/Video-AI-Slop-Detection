@@ -1,0 +1,13 @@
+I built a detector for AI slop in short videos. It checks the soundtrack and the visuals separately.
+
+A Short can have an AI voice over real footage, or AI-generated visuals under human narration. Video AI Slop Detection gives you three probability estimates: AI audio, AI visuals, and the chance that either is AI-generated. Paste a YouTube link or upload a clip and the app flags it when the overall estimate crosses its threshold.
+
+I built it with Meta’s PE-AV Large and a Gradio interface. On Shorts from creators held out of training, the combined detector reached 0.860 ROC-AUC across 302 clips with usable labels for that outcome. That measures how well it ranks clips. It can still flag human-made material or miss generated content.
+
+The demo shows both paths: a flag driven by the soundtrack and a flag driven by the visuals.
+
+Code, evaluation, and demo: https://github.com/diegobonilla98/Video-AI-Slop-Detection
+
+What would you test first: AI voiceovers, generated animation, or mixed edits?
+
+#GenerativeAI #ComputerVision #SyntheticMedia #MediaForensics #AIDetection

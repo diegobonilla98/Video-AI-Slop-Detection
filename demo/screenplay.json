@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gmpetrov/agent-screenplay/main/schema/scenario.schema.json",
+  "name": "Video AI Slop Detection",
+  "url": "http://127.0.0.1:7860/",
+  "viewport": {
+    "width": 1440,
+    "height": 1040
+  },
+  "typingSpeed": 5,
+  "hideScrollbars": true,
+  "colorScheme": "dark",
+  "style": {
+    "background": {
+      "gradient": [
+        "#1a102f",
+        "#37225e",
+        "#0c1424"
+      ],
+      "angle": 132
+    },
+    "padding": 24,
+    "radius": 16,
+    "cursor": "arrow",
+    "click": "ripple",
+    "maxZoom": 1.55,
+    "captions": true,
+    "accent": "#bea8ff"
+  },
+  "output": {
+    "width": 1440,
+    "height": 1080,
+    "fps": 30
+  },
+  "steps": [
+    {
+      "wait": "text=Ready to analyze",
+      "zoom": false,
+      "hold": 3,
+      "say": "AI slop can be in the soundtrack, the visuals, or both."
+    },
+    {
+      "click": "text=Video URL",
+      "zoom": 1.2,
+      "hold": 0.5,
+      "say": "Paste a YouTube link or upload a short video."
+    },
+    {
+      "type": "https://youtu.be/5BcrQ5piGFw",
+      "into": "role=textbox[name='Video URL']",
+      "zoom": 1.16,
+      "hold": 0.35
+    },
+    {
+      "click": "role=button[name='Analyze video']",
+      "zoom": false,
+      "hold": 0.35
+    },
+    {
+      "wait": "text=96.1%",
+      "zoom": false
+    },
+    {
+      "zoomTo": "css=#analysis-output",
+      "duration": 3.3,
+      "zoom": 1.44,
+      "say": "This example is flagged mainly by the audio."
+    },
+    {
+      "type": "https://youtu.be/mCc0zWwycOA",
+      "into": "role=textbox[name='Video URL']",
+      "clear": true,
+      "zoom": 1.16,
+      "hold": 0.35
+    },
+    {
+      "click": "role=button[name='Analyze video']",
+      "zoom": false,
+      "hold": 0.35
+    },
+    {
+      "wait": "text=89.0%",
+      "zoom": false
+    },
+    {
+      "zoomTo": "css=#analysis-output",
+      "duration": 3.3,
+      "zoom": 1.44,
+      "say": "Here, the visuals drive the flag."
+    },
+    {
+      "scroll": "top",
+      "zoom": false
+    },
+    {
+      "click": "role=tab[name='Evaluation']",
+      "zoom": false,
+      "hold": 0.3
+    },
+    {
+      "wait": "text=Detection by modality",
+      "zoom": false,
+      "hold": 4.4,
+      "say": "The combined detector reached 0.860 ROC-AUC on creator-held-out Shorts."
+    }
+  ]
+}

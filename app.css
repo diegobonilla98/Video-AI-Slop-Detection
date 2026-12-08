@@ -256,15 +256,7 @@ body, .gradio-container {
 #video-link { min-height: 184px; }
 #video-link textarea { background: #120e1c; color: var(--ink); min-height: 64px; }
 
-#review {
-  color: var(--ink);
-  border: 0;
-  background: transparent;
-  margin-top: auto;
-  padding: 4px 0;
-}
-
-#review .checkbox-container, #review label { background: transparent !important; }
+.input-note { color: var(--muted); font-size: 13px; margin: 0; }
 
 #analyze-button {
   background: linear-gradient(110deg, #c0aaff, #bba1ff);
@@ -325,21 +317,34 @@ body, .gradio-container {
 .empty-state p, .decision p { margin: 0; color: var(--muted); font-size: 15px; }
 .decision { padding: 18px 4px; --decision: var(--violet); }
 .decision.human { --decision: #83dcc7; }
-.decision.review, .decision.error { --decision: #ffce8f; }
-.decision h3, .decision-caption, .margin strong { color: var(--decision) !important; }
+.decision.error { --decision: #ffce8f; }
+.decision h3, .decision-caption { color: var(--decision) !important; }
 .decision .decision-caption { font-size: 12px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .12em; }
 
-.margin, .excerpts > div {
-  display: flex;
-  justify-content: space-between;
+.probability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  color: var(--ink);
+  margin-top: 20px;
+}
+.probability-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 10px;
+  background: #261d36;
+  padding: 10px 12px;
+  border-radius: 8px;
   font-variant-numeric: tabular-nums;
 }
-
-.margin { margin: 20px 0 8px; padding: 11px 0; border-top: 1px solid #635077; border-bottom: 1px solid #635077; }
-.excerpts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.excerpts > div { background: #231b32; border-radius: 7px; padding: 10px; }
+.probability-line.overall { grid-column: 1 / -1; --rate: #ffca94; }
+.probability-line.sound { --rate: #78ddca; }
+.probability-line.visual { --rate: #bca4ff; }
+.probability-line span { color: var(--ink); }
+.probability-line strong { color: var(--rate); font-size: 19px; }
+.probability-line.overall strong { font-size: 29px; }
+.probability-track { grid-column: 1 / -1; height: 5px; background: #443554; border-radius: 10px; }
+.probability-track i { display: block; height: 100%; background: var(--rate); border-radius: inherit; }
 .decision .score-note { margin-top: 11px; font-size: 12px; }
 
 .metrics-strip {

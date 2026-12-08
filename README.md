@@ -1,8 +1,10 @@
-# Slop Video Lab
+# Video AI Slop Detection
 
-A local research app for estimating whether a video's **visuals** were AI-generated. It uses Meta's frozen [PE-AV Large](https://huggingface.co/facebook/pe-av-large) encoder and a regularized linear classifier. The label describes visual origin. The dataset has no annotation for production quality.
+A local app for flagging short videos with AI-generated audio, visuals, or both. Upload a clip or paste a YouTube or public HTTPS video link to get three probability estimates and a flag.
 
-## Run locally
+[Download the demo](https://github.com/diegobonilla98/Video-AI-Slop-Detection/releases/latest/download/Video-AI-Slop-Detection-Demo.mp4) · [Evaluation plots](plots/index.html) · [Held-out predictions](results/slop_probability_predictions.csv)
+
+## Run the app
 
 Use Python 3.11. Install [Deno](https://deno.com/) for YouTube extraction. For GPU inference, install the PyTorch and torchvision wheels matching your CUDA setup first using the [PyTorch installer](https://pytorch.org/get-started/locally/).
 
@@ -12,47 +14,33 @@ python prepare_project.py
 python app.py
 ```
 
-Open [Slop Video Lab](http://127.0.0.1:7860). The app accepts MP4, MOV, MKV, WebM, and AVI uploads, plus YouTube videos, YouTube Shorts, and public HTTPS URLs that serve a video file. Inputs are limited to ten minutes and 200 MiB. The initial prediction loads the encoder. Tested locally with an RTX 4050 laptop GPU and PyTorch CUDA 13. CPU inference is supported and takes longer.
+Open [the local app](http://127.0.0.1:7860). The uploader accepts MP4, MOV, MKV, WebM, and AVI. URLs may point to a YouTube Short, a YouTube watch page, or a public HTTPS video file. Inputs can be up to 10 minutes and 200 MiB. The first prediction loads the encoder.
 
-The primary decision uses two excerpts near 25% and 75% of the clip. Excerpt scores show how the same classifier scores each excerpt individually. Positive margins lean AI and negative margins lean human. The margins are uncalibrated. With review mode enabled, scores near the decision boundary return **Needs review**. In the Gradio app, the review setting is checked by default. The Python classifier's binary behavior remains available through `experiment.classify_short.classify`.
+The app estimates **AI audio**, **AI visuals**, and **AI audio or visuals**. The combined probability accounts for overlap. It is at least the larger of the two individual probabilities. The default flag threshold is **77.5%**. When the video has no audio track or both sampled audio excerpts are silent, the result indicates that the overall estimate covers visuals only.
 
-## Results
+## Model and evaluation
 
-Open [interactive plots](plots/index.html) in a browser. The report works offline and draws from the tracked JSON and CSV results. The app’s **Evaluation** tab uses the same charts.
+The app encodes two three-second excerpts using [Meta PE-AV Large](https://huggingface.co/facebook/pe-av-large). Separate regularized linear probes use the audio and visual embeddings. Each probe is calibrated on out-of-fold margins for its own label. A single fitted dependence parameter combines the two without assuming the events are independent.
 
-| Evaluation | Balanced accuracy | Coverage |
-| --- | ---: | ---: |
-| Shorts, PE-AV zero-shot video | 51.4% | 100% |
-| Shorts, original trained video probe | 69.7% | 100% |
-| Shorts, original probe with review | 78.3% | 74.0% |
-| AIGVDet, original probe | 82.0% | 100% |
-| AIGVDet, original probe with review | 83.3% | 77.0% |
+| Detection target | Labeled test clips | ROC-AUC | Brier score |
+| --- | ---: | ---: | ---: |
+| AI audio | 267 | 0.827 | 0.154 |
+| AI visuals | 311 | 0.792 | 0.167 |
+| AI audio or visuals | 302 | 0.860 | 0.135 |
 
-The Shorts dataset contains 315 clips. The five creator-disjoint folds evaluate the 311 with definite visual labels. The encoder stayed frozen. Model regularization and review thresholds were learned inside the training folds. Accuracy with review is computed among the accepted decisions. The new style-invariant classifier reached 71.9% in exploratory Shorts comparisons. Nested selection reached 67.4%, and the frozen candidate tied the original at 82% on the 100-clip AIGVDet split. Leave-style-out checks show weak transfer to unseen animation.
+The five outer folds keep entire creators together. Inner creator-disjoint folds supply out-of-fold margins for calibration and flag-threshold selection. The resulting thresholds yielded **77.9% balanced accuracy**, **73.7% AI recall**, and **82.1% human specificity** on the combined target.
 
-- [Original experiment and prompts](results/evaluation.json)
-- [Original held-out predictions](results/held_out_predictions.csv)
-- [Second-round model comparison](results/v2_evaluation.json)
-- [Second-round held-out predictions](results/v2_held_out_predictions.csv)
-- [External predictions](results/v2_external_predictions.csv)
-- [Review thresholds and coverage](results/v2_triage.json)
-- [Original trained probes](results/linear_probes.json)
+The source CSV describes 315 Shorts. An explicit AI label on either modality makes the combined label positive. Both modalities must be known and non-AI for the combined label to be negative. Uncertain and sound-effects labels stay unknown for their modality. The labeled silent clip contributes a known non-AI audio label. The probabilities reflect this curated sample, with no external calibration test for the combined target. The detector estimates generation origin. The dataset does not label quality.
 
-## Reproduce the experiments
-
-From the repository root, run these modules with Python 3.11. Set `DOWNLOAD_EXTERNAL_BENCHMARK = True` in `prepare_project.py` before the second-round experiment.
+## Reproduce
 
 ```powershell
 python prepare_project.py
 python download_shorts.py
 python -m experiment.inspect_dataset
 python -m experiment.embed_pe_av
-python -m experiment.evaluate_pe_av
-python -m experiment.visual_cues
-python -m experiment.embed_external_aigvdet
-python -m experiment.improve_pe_av
-python -m experiment.score_triage
+python -m experiment.train_slop_probabilities
 python plots.py
 ```
 
-Local data directories are `shorts/` for the dataset media, `.model-cache/` for the pinned model, and `results/` subdirectories for raw benchmark data and computed feature caches. Downloads may depend on the continuing availability of the original URLs. The external check uses the [AIGVDet](https://huggingface.co/datasets/xmulz/AIGVDet) Moonvalley/VOS cropped validation archive. Its clips are packaged as numbered JPEG sequences and were sampled in order. The repository tracks labels, public source IDs, scripts, learned probe weights, and numerical results. Source media, images, model checkpoints, and feature caches are local.
+The repository includes labels, training code, weights, validation outputs, and the recording scenario. Source media, PE-AV weights, and feature caches are local. Earlier visual-only experiments remain reproducible through `experiment.evaluate_pe_av`, `experiment.visual_cues`, `experiment.embed_external_aigvdet`, `experiment.improve_pe_av`, and `experiment.score_triage`. Set `DOWNLOAD_EXTERNAL_BENCHMARK = True` in `prepare_project.py` to reproduce that prior external visual-only check.
