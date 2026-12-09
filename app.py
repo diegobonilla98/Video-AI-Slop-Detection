@@ -1,4 +1,5 @@
 import base64
+import gc
 import html
 import logging
 import os
@@ -15,6 +16,7 @@ import urllib3
 from PIL import Image
 
 from experiment.classify_short import analyze
+from experiment.embed_pe_av import load_encoder
 from experiment.model_hub import COMPACT_FILES, COMPACT_FOLDER, download_checkpoint
 from experiment.spark_artifact import Detector
 from plots import build_figures, result
@@ -197,6 +199,8 @@ def error_card(message):
 
 def run_analysis(source, upload, link, model=REFERENCE, progress=gr.Progress()):
     try:
+        if model not in (REFERENCE, COMPACT):
+            raise ValueError("Choose an inference model.")
         if source == "Upload" and not upload:
             return error_card("Choose a video file first.")
         if source == "Video URL" and not link.strip():
@@ -211,12 +215,15 @@ def run_analysis(source, upload, link, model=REFERENCE, progress=gr.Progress()):
                 raise ValueError("Choose Upload or Video URL.")
             inspect_media(path)
             progress(.45, desc="Loading selected model and analyzing two excerpts")
+            inactive = compact_detector if model == REFERENCE else load_encoder
+            if inactive.cache_info().currsize:
+                inactive.cache_clear()
+                gc.collect()
+                torch.cuda.empty_cache()
             if model == REFERENCE:
                 details = analyze(path, include_evidence=True)
-            elif model == COMPACT:
-                details = compact_detector().analyze(path, evidence=True)
             else:
-                raise ValueError("Choose an inference model.")
+                details = compact_detector().analyze(path, evidence=True)
             details["model"] = model
             progress(1, desc="Analysis complete")
             return result_card(details)
