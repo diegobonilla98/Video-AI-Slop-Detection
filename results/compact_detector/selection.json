@@ -1,0 +1,22 @@
+{
+  "named_model": "PE-Core Small + EfficientAT MN04, one frame per excerpt",
+  "candidate_key": "pe-core-s/1f:hard+mn04_as:hard",
+  "threshold": 0.825,
+  "qualified_runtime": "FP16 TorchScript on DGX Spark GB10",
+  "selection": "Prioritize retained quality and real-device latency among eligible candidates. One visual frame per excerpt captured most of the latency benefit.",
+  "model_directory": "artifacts/pe-core-s_1f_fp16",
+  "quality_run": "pe_core_s1_runtime",
+  "benchmark_run": "benchmarks/final",
+  "smaller_comparator": {
+    "model": "PE-Core Tiny + EfficientAT MN04, one frame per excerpt",
+    "benchmark": "benchmarks/pe-core-t_1f_fp16",
+    "quality": "pe_core_t1_runtime"
+  },
+  "findings": [
+    "The one-frame Tiny export uses 14.4 MB and runs at 106 ms median and 293 ms p95. The selected Small export takes 7 ms longer at the median and raises union AUC from 0.884 to 0.915 and external visual AUC from 0.822 to 0.863.",
+    "The two-frame Small + shortened-input AST research combination reached 0.925 union AUC. The EfficientAT branch keeps the selected artifact compact.",
+    "Removing complete AST layers reduced audio AUC from 0.873 at 12 layers to 0.849 at 10 and 0.803 at 8 after refitting the probes. The 320-frame AST input exceeded the full 1,024-frame padding path.",
+    "MobileCLIP2-S0 was useful as a research comparison under the Apple model license. The 14.0 MB static ONNX U8S8 export reached 0.522 union AUC in the held-out runtime test, versus 0.871 at FP32. The fused S8S8 graph was a 13.6 MB timing screen.",
+    "The selected FP16 export changed zero of 315 union flags versus its training implementation. The p95 absolute score difference was below 0.003 for each head. Offline smoke tests covered audible, missing and silent tracks and wrote both evidence thumbnails."
+  ]
+}

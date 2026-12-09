@@ -1,0 +1,58 @@
+{
+  "clip_count": 30,
+  "threads": 4,
+  "video_threads": 4,
+  "device": "cuda",
+  "artifact_bytes": 14403994,
+  "batch_size_clips": 1,
+  "runtime": "fp16",
+  "host": "spark-b6d8",
+  "platform": "Linux-7.0.0-1025-nvidia-aarch64-with-glibc2.39",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "av": "17.0.1",
+    "numpy": "2.3.5",
+    "scipy": "1.17.1",
+    "imageio-ffmpeg": "0.6.0"
+  },
+  "cpu_affinity": [
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "parallel_audio": true,
+  "seek_to_first_frame": true,
+  "load_ms": 374.8516629993901,
+  "process_start_to_first_result_ms": 2552.4704456329346,
+  "peak_process_rss_bytes": 1892458496,
+  "peak_cuda_allocated_bytes": 25497088,
+  "peak_cuda_reserved_bytes": 39845888,
+  "warm_ms": {
+    "ingest": {
+      "p50": 0.03376800032128813,
+      "p95": 0.04228479988341858
+    },
+    "decode": {
+      "p50": 97.59752150057466,
+      "p95": 255.6884914497459
+    },
+    "preprocess": {
+      "p50": 4.031063000184076,
+      "p95": 4.3094595502225275
+    },
+    "encoder": {
+      "p50": 3.662326999801735,
+      "p95": 3.7355298502006917
+    },
+    "scoring": {
+      "p50": 0.20623199998226482,
+      "p95": 0.22253839993027213
+    },
+    "total": {
+      "p50": 105.78846350017557,
+      "p95": 292.938554250395
+    }
+  }
+}

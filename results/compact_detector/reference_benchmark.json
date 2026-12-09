@@ -1,0 +1,53 @@
+{
+  "clip_count": 30,
+  "load_ms": 2661.9832999999744,
+  "process_start_to_first_result_ms": 8642.983675003052,
+  "peak_process_rss_bytes": 10187018240,
+  "peak_cuda_allocated_bytes": 4702092800,
+  "peak_cuda_reserved_bytes": 4840226816,
+  "warm_ms": {
+    "ingest": {
+      "p50": 0.03726449995156145,
+      "p95": 0.03914845030976721
+    },
+    "decode": {
+      "p50": 893.1307630000447,
+      "p95": 1597.5975016499433
+    },
+    "preprocess": {
+      "p50": 6.75611150018085,
+      "p95": 10.181566799883512
+    },
+    "encoder": {
+      "p50": 293.08818000004067,
+      "p95": 295.0139915497175
+    },
+    "scoring": {
+      "p50": 0.7969240000420541,
+      "p95": 0.8198882000442609
+    },
+    "total": {
+      "p50": 1194.5482340001945,
+      "p95": 1897.6423001500734
+    }
+  },
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "threads": 4,
+  "batch_size_clips": 1,
+  "machine": "spark-b6d8",
+  "platform": "Linux-7.0.0-1025-nvidia-aarch64-with-glibc2.39",
+  "checkpoint_revision": "0d24878d4107d64bef49e53602fc34ce6f94f6d8",
+  "package_versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.17.0",
+    "av": "17.0.1",
+    "numpy": "2.3.5",
+    "scikit-learn": "1.8.0"
+  },
+  "snapshot_bytes": 8942562441,
+  "classifier_bytes": 62170,
+  "git_revision": "3047be8dd1629fdc3a69acd4b9910e6238f4a43a",
+  "checkpoint_peaks_note": "CUDA allocator and process RSS overlap on the GB10 unified memory",
+  "cold_note": "Fresh process and model load, OS filesystem cache was not flushed"
+}

@@ -1,0 +1,29 @@
+{
+  "dataset": "Aditya250402005/InTheWild 3157de9255029c7722b1bda93da0fcd82c233c98",
+  "speaker_count": 31,
+  "teacher": {
+    "n": 744,
+    "positive": 372,
+    "auc": 0.5511764365822638,
+    "ap": 0.5470874318673504,
+    "brier": 0.2699193344315134,
+    "bacc": 0.5336021505376344,
+    "recall": 0.40591397849462363,
+    "specificity": 0.6612903225806451
+  },
+  "student": {
+    "n": 744,
+    "positive": 372,
+    "auc": 0.6643542606081627,
+    "ap": 0.6606084091772028,
+    "brier": 0.2529697935060769,
+    "bacc": 0.5833333333333334,
+    "recall": 0.8440860215053764,
+    "specificity": 0.3225806451612903
+  },
+  "paired_speaker_bootstrap_auc_ci95": [
+    -0.0012434602266157932,
+    0.22202024800554976
+  ],
+  "note": "Audio-only transfer with the calibrated audio head. Scores do not estimate the video union."
+}

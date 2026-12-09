@@ -1,0 +1,26 @@
+{
+  "method": "Independent external visual and audio excerpts paired by label into 25 of each combination.",
+  "scope": "A controlled score-fusion test using independently sourced modalities. Each pair is constructed from two different source clips.",
+  "teacher": {
+    "n": 100,
+    "positive": 75,
+    "auc": 0.7839999999999999,
+    "ap": 0.9285805640507545,
+    "brier": 0.1657888156976718,
+    "bacc": 0.6933333333333334,
+    "recall": 0.38666666666666666,
+    "specificity": 1.0
+  },
+  "candidate": {
+    "n": 100,
+    "positive": 75,
+    "auc": 0.7157333333333334,
+    "ap": 0.8982064913362844,
+    "brier": 0.17474336677851357,
+    "bacc": 0.6200000000000001,
+    "recall": 0.68,
+    "specificity": 0.56
+  },
+  "teacher_threshold": 0.775,
+  "candidate_threshold": 0.825
+}
