@@ -54,3 +54,15 @@ python plots.py
 ```
 
 The repository includes labels, training code, weights, validation outputs, and the recording scenario. Source media, PE-AV weights, and feature caches are local. Earlier visual-only experiments remain reproducible through `experiment.evaluate_pe_av`, `experiment.visual_cues`, `experiment.embed_external_aigvdet`, `experiment.improve_pe_av`, and `experiment.score_triage`. Set `DOWNLOAD_EXTERNAL_BENCHMARK = True` in `prepare_project.py` to reproduce that prior external visual-only check.
+
+### Choose an inference model
+
+The Analyze tab offers PE-AV Large and the compact PE-Core Small + EfficientAT
+MN04 model. The selection applies to uploads, URL submissions, and example
+Shorts. The Evaluation tab shows the original PE-AV benchmark.
+
+For the compact option, extract the Spark research bundle so its
+`model.json` and TorchScript files are in `models/spark-final-model/`, or
+set `SLOP_COMPACT_MODEL_DIR` to the extracted folder before launching.
+The DGX Spark research checkout also recognizes the local experiment export.
+The compact FP16 model requires CUDA. Model weights stay local.

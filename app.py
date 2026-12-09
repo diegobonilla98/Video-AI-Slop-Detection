@@ -1,6 +1,8 @@
 import base64
 import html
 import logging
+import os
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +22,26 @@ ROOT = Path(__file__).resolve().parent
 STYLESHEET = ROOT / "app.css"
 DURATION_LIMIT = 600
 PORT = 7860
+REFERENCE = "PE-AV Large"
+COMPACT = "PE-Core Small + EfficientAT MN04 (CUDA)"
+
+
+@lru_cache(maxsize=1)
+def compact_detector():
+    import torch
+
+    from experiment.spark_artifact import Detector
+
+    if not torch.cuda.is_available():
+        raise ValueError("The compact FP16 model requires a CUDA device.")
+    configured = os.environ.get("SLOP_COMPACT_MODEL_DIR")
+    folder = Path(configured).expanduser() if configured else ROOT / "models" / "spark-final-model"
+    if not configured and not (folder / "model.json").is_file():
+        folder = ROOT / "results/spark_research/artifacts/pe-core-s_1f_fp16"
+    if not (folder / "model.json").is_file():
+        raise ValueError("Install the Spark model bundle under models/spark-final-model or set SLOP_COMPACT_MODEL_DIR.")
+    return Detector(folder, device="cuda")
+
 EXAMPLE_SHORTS = {
     "AI · Realistic": "https://www.youtube.com/shorts/ZsCLTsFU7UQ",
     "AI · 3D animation": "https://www.youtube.com/shorts/-mPoX5jUYnE",
@@ -159,7 +181,7 @@ def result_card(details):
     evidence = excerpt_evidence(details["excerpt_evidence"], status == "scored")
     return f"""<div class="decision {state}">
       <div role="status">
-        <p class="decision-caption">Short-video analysis</p><h3>{heading}</h3>
+        <p class="decision-caption">{html.escape(details.get("model", REFERENCE))}</p><h3>{heading}</h3>
         <div class="probability-grid">{overall}{audio}{visual}</div>
         {note}
       </div>
@@ -171,7 +193,7 @@ def error_card(message):
     return f'<div class="decision error" role="alert"><h3>Couldn’t analyze video</h3><p>{html.escape(message)}</p></div>'
 
 
-def run_analysis(source, upload, link, progress=gr.Progress()):
+def run_analysis(source, upload, link, model=REFERENCE, progress=gr.Progress()):
     try:
         if source == "Upload" and not upload:
             return error_card("Choose a video file first.")
@@ -187,7 +209,13 @@ def run_analysis(source, upload, link, progress=gr.Progress()):
                 raise ValueError("Choose Upload or Video URL.")
             inspect_media(path)
             progress(.45, desc="Analyzing two excerpts")
-            details = analyze(path, include_evidence=True)
+            if model == REFERENCE:
+                details = analyze(path, include_evidence=True)
+            elif model == COMPACT:
+                details = compact_detector().analyze(path, evidence=True)
+            else:
+                raise ValueError("Choose an inference model.")
+            details["model"] = model
             progress(1, desc="Analysis complete")
             return result_card(details)
     except ValueError as exc:
@@ -199,8 +227,8 @@ def run_analysis(source, upload, link, progress=gr.Progress()):
         return error_card("Analysis stopped. Check the local terminal and model setup.")
 
 
-def run_url(link):
-    return run_analysis("Video URL", None, link)
+def run_url(link, model=REFERENCE):
+    return run_analysis("Video URL", None, link, model)
 
 
 def create_app():
@@ -224,6 +252,8 @@ def create_app():
                             visible=False, elem_id="video-link",
                         )
                         gr.HTML('<p class="input-note">Two excerpts per clip · Up to 10 minutes</p>')
+                        model = gr.Dropdown([REFERENCE, COMPACT], value=REFERENCE, label="Inference model",
+                                            interactive=True, filterable=False, elem_id="inference-model")
                         button = gr.Button("Analyze video", variant="primary", elem_id="analyze-button")
                         examples = gr.Dropdown(
                             choices=list(EXAMPLE_SHORTS), label="Example Shorts", value=None,
@@ -247,9 +277,9 @@ def create_app():
         source.change(source_fields, source, [upload, link], queue=False, api_visibility="private")
         examples.input(select_example, examples, [source, upload, link, output],
                        queue=False, api_visibility="private")
-        button.click(run_analysis, [source, upload, link], output,
+        button.click(run_analysis, [source, upload, link, model], output,
                      api_name="analyze", concurrency_id="encoder")
-        link.submit(run_url, link, output, api_name="analyze_url", concurrency_id="encoder")
+        link.submit(run_url, [link, model], output, api_name="analyze_url", concurrency_id="encoder")
     return app.queue(default_concurrency_limit=1, max_size=8)
 
 

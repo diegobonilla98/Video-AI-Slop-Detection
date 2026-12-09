@@ -28,3 +28,5 @@ __pycache__/
 *.wav
 *.safetensors
 /results/independent_modality_features/
+/results/spark_research/
+/models/spark-final-model/

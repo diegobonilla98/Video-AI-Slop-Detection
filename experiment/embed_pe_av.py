@@ -1,29 +1,23 @@
 import os
-import subprocess
 import time
 from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
 
-import av
-import imageio_ffmpeg
 import numpy as np
 import torch
 from torch.nn.functional import normalize
 from transformers import PeAudioVideoModel, PeAudioVideoProcessor
 
-from experiment.inspect_dataset import RESULTS, ROOT, SHORTS, duration_seconds, read_rows
+from experiment.inspect_dataset import RESULTS, ROOT, SHORTS, read_rows
+from experiment.media_windows import (FFMPEG, FRAMES_PER_WINDOW, SAMPLE_RATE, WINDOW_CENTERS,
+                                      WINDOW_SECONDS, decode_windows)
 
 
 CHECKPOINT = "facebook/pe-av-large"
 REVISION = "0d24878d4107d64bef49e53602fc34ce6f94f6d8"
 MODEL_CACHE = ROOT / ".model-cache"
-WINDOW_SECONDS = 3.0
-FRAMES_PER_WINDOW = 8
-WINDOW_CENTERS = (0.25, 0.75)
-SAMPLE_RATE = 48000
 FEATURE_DIR = RESULTS / "pe_av_large_2x3s_8frames"
 TEXT_FEATURES = FEATURE_DIR / "text.npz"
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 PROMPTS = {
     "video": (
         "a short video with human-made visuals",
@@ -50,49 +44,6 @@ PROMPTS = {
         "a video whose pictures were synthesized by an AI video generator",
     ),
 }
-
-
-def decode_windows(path, include_audio=True, allow_missing_audio=False, frames_per_window=FRAMES_PER_WINDOW,
-                   with_timing=False):
-    windows = []
-    timing = []
-    with av.open(str(path), options={"protocol_whitelist": "file"}) as container:
-        stream = container.streams.video[0]
-        stream.codec_context.thread_count = 2
-        duration = duration_seconds(container)
-        origin = float((stream.start_time or 0) * stream.time_base)
-        length = min(WINDOW_SECONDS, duration)
-        for center in WINDOW_CENTERS:
-            start = min(max(duration * center - length / 2, 0.0), duration - length)
-            ticks = origin + start + length * (np.arange(frames_per_window) + .5) / frames_per_window
-            container.seek(int((origin + start) / stream.time_base), stream=stream, backward=True)
-            frames = []
-            pixels = None
-            for frame in container.decode(stream):
-                if frame.time is None or frame.time < ticks[len(frames)]:
-                    continue
-                pixels = frame.reformat(width=336, height=336, format="rgb24").to_ndarray()
-                while len(frames) < len(ticks) and frame.time >= ticks[len(frames)]:
-                    frames.append(pixels)
-                if len(frames) == len(ticks):
-                    break
-            if pixels is None:
-                raise ValueError(f"No video frames in {path}")
-            frames.extend([pixels] * (len(ticks) - len(frames)))
-            waveform = None
-            if include_audio and (container.streams.audio or not allow_missing_audio):
-                audio = subprocess.run(
-                    [FFMPEG, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-ss", str(start), "-i", str(path),
-                     "-t", str(length), "-map", "0:a:0", "-ac", "1", "-ar", str(SAMPLE_RATE),
-                     "-f", "f32le", "-"],
-                    capture_output=True, check=True, timeout=30,
-                )
-                waveform = np.frombuffer(audio.stdout, dtype="<f4").copy()
-                if waveform.size == 0 and not allow_missing_audio:
-                    raise ValueError(f"No audio samples in {path}")
-            windows.append((np.stack(frames), waveform))
-            timing.append((start, start + length))
-    return (windows, timing) if with_timing else windows
 
 
 @lru_cache(maxsize=1)
