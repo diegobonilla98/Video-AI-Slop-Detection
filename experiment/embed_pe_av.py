@@ -2,20 +2,22 @@ import os
 import time
 from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import torch
+from huggingface_hub import try_to_load_from_cache
 from torch.nn.functional import normalize
 from transformers import PeAudioVideoModel, PeAudioVideoProcessor
 
-from experiment.inspect_dataset import RESULTS, ROOT, SHORTS, read_rows
+from experiment.inspect_dataset import RESULTS, SHORTS, read_rows
 from experiment.media_windows import (FFMPEG, FRAMES_PER_WINDOW, SAMPLE_RATE, WINDOW_CENTERS,
                                       WINDOW_SECONDS, decode_windows)
+from experiment.model_hub import MODEL_CACHE, REFERENCE_FILES, REFERENCE_FOLDER, download_checkpoint
 
 
 CHECKPOINT = "facebook/pe-av-large"
 REVISION = "0d24878d4107d64bef49e53602fc34ce6f94f6d8"
-MODEL_CACHE = ROOT / ".model-cache"
 FEATURE_DIR = RESULTS / "pe_av_large_2x3s_8frames"
 TEXT_FEATURES = FEATURE_DIR / "text.npz"
 PROMPTS = {
@@ -46,17 +48,28 @@ PROMPTS = {
 }
 
 
+def reference_checkpoint():
+    cached = try_to_load_from_cache(CHECKPOINT, "model.safetensors", revision=REVISION, cache_dir=MODEL_CACHE)
+    if isinstance(cached, str):
+        folder = Path(cached).parent
+        if all((folder / filename).is_file() for filename in REFERENCE_FILES):
+            return folder
+    return download_checkpoint(REFERENCE_FOLDER, REFERENCE_FILES)
+
+
 @lru_cache(maxsize=1)
 def load_encoder():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
-    processor = PeAudioVideoProcessor.from_pretrained(
-        CHECKPOINT, revision=REVISION, cache_dir=MODEL_CACHE, local_files_only=True,
-    )
-    model = PeAudioVideoModel.from_pretrained(
-        CHECKPOINT, revision=REVISION, cache_dir=MODEL_CACHE, local_files_only=True,
-        dtype=dtype, device_map={"": str(device)}, attn_implementation="sdpa",
-    ).eval()
+    checkpoint = reference_checkpoint()
+    processor = PeAudioVideoProcessor.from_pretrained(checkpoint, local_files_only=True)
+    try:
+        model = PeAudioVideoModel.from_pretrained(
+            checkpoint, local_files_only=True,
+            dtype=dtype, device_map={"": str(device)}, attn_implementation="sdpa",
+        ).eval()
+    except OSError as exc:
+        raise ValueError(f"Could not load PE-AV Large: {exc}") from exc
     return model, processor, device, dtype
 
 

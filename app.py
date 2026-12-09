@@ -10,10 +10,13 @@ from tempfile import TemporaryDirectory
 import av
 import gradio as gr
 import matplotlib
+import torch
 import urllib3
 from PIL import Image
 
 from experiment.classify_short import analyze
+from experiment.model_hub import COMPACT_FILES, COMPACT_FOLDER, download_checkpoint
+from experiment.spark_artifact import Detector
 from plots import build_figures, result
 from video_sources import MAX_BYTES, fetch_video
 
@@ -28,18 +31,17 @@ COMPACT = "PE-Core Small + EfficientAT MN04 (CUDA)"
 
 @lru_cache(maxsize=1)
 def compact_detector():
-    import torch
-
-    from experiment.spark_artifact import Detector
-
     if not torch.cuda.is_available():
         raise ValueError("The compact FP16 model requires a CUDA device.")
     configured = os.environ.get("SLOP_COMPACT_MODEL_DIR")
     folder = Path(configured).expanduser() if configured else ROOT / "models" / "spark-final-model"
-    if not configured and not (folder / "model.json").is_file():
-        folder = ROOT / "results/spark_research/artifacts/pe-core-s_1f_fp16"
-    if not (folder / "model.json").is_file():
-        raise ValueError("Install the Spark model bundle under models/spark-final-model or set SLOP_COMPACT_MODEL_DIR.")
+    if configured:
+        if not (folder / "model.json").is_file():
+            raise ValueError("SLOP_COMPACT_MODEL_DIR must point to a compact checkpoint folder containing model.json.")
+    elif not all((folder / filename).is_file() for filename in COMPACT_FILES):
+        research = ROOT / "results" / "spark_research" / "artifacts" / COMPACT_FOLDER
+        folder = (research if all((research / filename).is_file() for filename in COMPACT_FILES)
+                  else download_checkpoint(COMPACT_FOLDER, COMPACT_FILES))
     return Detector(folder, device="cuda")
 
 EXAMPLE_SHORTS = {
@@ -208,7 +210,7 @@ def run_analysis(source, upload, link, model=REFERENCE, progress=gr.Progress()):
             else:
                 raise ValueError("Choose Upload or Video URL.")
             inspect_media(path)
-            progress(.45, desc="Analyzing two excerpts")
+            progress(.45, desc="Loading selected model and analyzing two excerpts")
             if model == REFERENCE:
                 details = analyze(path, include_evidence=True)
             elif model == COMPACT:

@@ -1,6 +1,6 @@
-from huggingface_hub import hf_hub_download, snapshot_download
+from huggingface_hub import hf_hub_download
 
-from experiment.embed_pe_av import CHECKPOINT, MODEL_CACHE, REVISION
+from experiment.embed_pe_av import reference_checkpoint
 from experiment.embed_external_aigvdet import ARCHIVE
 from experiment.improve_pe_av import EXTERNAL_REPOSITORY, EXTERNAL_REVISION
 
@@ -9,9 +9,7 @@ DOWNLOAD_EXTERNAL_BENCHMARK = False
 
 
 def main():
-    encoder = snapshot_download(
-        CHECKPOINT, revision=REVISION, cache_dir=MODEL_CACHE, allow_patterns=["*.json", "model.safetensors"],
-    )
+    encoder = reference_checkpoint()
     print(f"Encoder ready at {encoder}")
     if DOWNLOAD_EXTERNAL_BENCHMARK:
         path = hf_hub_download(

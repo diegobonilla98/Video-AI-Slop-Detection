@@ -12,7 +12,6 @@ Use Python 3.11. Install [Deno](https://deno.com/) for YouTube extraction. For G
 
 ```powershell
 python -m pip install -r requirements.txt
-python prepare_project.py
 python app.py
 ```
 
@@ -61,8 +60,11 @@ The Analyze tab offers PE-AV Large and the compact PE-Core Small + EfficientAT
 MN04 model. The selection applies to uploads, URL submissions, and example
 Shorts. The Evaluation tab shows the original PE-AV benchmark.
 
-For the compact option, extract the Spark research bundle so its
-`model.json` and TorchScript files are in `models/spark-final-model/`, or
-set `SLOP_COMPACT_MODEL_DIR` to the extracted folder before launching.
-The DGX Spark research checkout also recognizes the local experiment export.
-The compact FP16 model requires CUDA. Model weights stay local.
+The first analysis downloads the selected checkpoint from the public
+[Hugging Face model repository](https://huggingface.co/Boni98/videoslopdetection)
+and caches it in `.model-cache/`. PE-AV Large is an 8.94 GB download. The
+compact FP16 checkpoint is about 49.5 MB and requires CUDA. Each option downloads
+its own files. `python prepare_project.py` can prefetch the PE-AV checkpoint.
+
+Existing local checkpoints are reused. To use a manual compact export, place
+it in `models/spark-final-model/` or set `SLOP_COMPACT_MODEL_DIR` to its folder.
